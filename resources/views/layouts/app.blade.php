@@ -6,7 +6,7 @@
 
     <!-- Título exibido na aba do navegador -->
 <title>
-    @yield('title', 'Análise de Cargas Horárias de Cursos - ETS/UFPB')
+    @yield('title', 'Carga Horária de Cursos (CHC) - ETS/UFPB')
 </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -86,33 +86,8 @@
 <body>
 
 
-<!-- Barra de navegação superior do sistema -->
-<nav class="navbar navbar-dark px-4"
-     style="background:#12345a;">
-
-    <!-- Nome do sistema e link para o Dashboard -->
-    <a href="{{ route('dashboard') }}"
-       class="navbar-brand">
-        Análise de Cargas Horárias de Cursos - ETS/UFPB
-    </a>
-
-    @auth
-    <div class="ms-auto d-flex align-items-center gap-3 text-white">
-        @php
-            $gwUrl = env('GATEWAY_URL', 'http://localhost:4000');
-            if (str_contains($gwUrl, 'localhost:4000') && !in_array(request()->getHost(), ['localhost', '127.0.0.1'])) {
-                $gwUrl = request()->getScheme() . '://gateway.' . preg_replace('/^ets\./', '', request()->getHost());
-            }
-        @endphp
-        <a href="{{ $gwUrl }}" class="btn btn-sm btn-outline-warning fw-semibold" title="Voltar ao Portal Gateway Unificado">Portal Gateway</a>
-        @if(auth()->user()->foto_perfil)
-        <img src="{{ asset('storage/'.auth()->user()->foto_perfil) }}" alt="Foto do perfil" class="rounded-circle object-fit-cover" style="width:36px;height:36px">
-        @endif
-        <span class="small">{{ auth()->user()->name }} ({{ auth()->user()->perfil === 'admin' ? 'ADM' : 'Visitante' }})</span>
-        <form method="POST" action="{{ route('logout') }}" class="m-0">@csrf<button class="btn btn-sm btn-outline-light">Sair</button></form>
-    </div>
-    @endauth
-</nav>
+<!-- Barra superior: nome do sistema, Portal Gateway, manual e conta -->
+@include('partials.topo')
 
 
 <div class="container-fluid">
@@ -177,17 +152,29 @@
                     'cursos.analise-carga-horaria',
                     'cursos.show', 'modulos.show', 'semestres.show',
                     'disciplinas.show', 'docentes.show',
-                    'ofertas-cursos.show', 'ofertas-disciplinas.show'
+                    'ofertas-cursos.show', 'ofertas-disciplinas.show',
+                    'ofertas-cursos.acompanhamento'
                 );
             @endphp
             @if($etsPodeImprimir)
-                <div class="ets-print-toolbar d-flex justify-content-end mb-3 gap-2">
-                    <button type="button" class="btn btn-outline-primary" onclick="window.print()">
-                        Imprimir / Salvar em PDF
+                {{-- US13: relatórios com download em PDF e planilha, com os filtros da tela. --}}
+                @php
+                    $etsPodeBaixar = request()->routeIs(
+                        'extratos.semestre', 'extratos.docente', 'cursos.analise-carga-horaria',
+                        'ofertas-cursos.acompanhamento', 'relatorios.acessos'
+                    );
+                @endphp
+                <div class="ets-print-toolbar d-flex flex-wrap justify-content-end mb-3 gap-2">
+                    @if($etsPodeBaixar)
+                        <a class="btn btn-primary" href="{{ request()->fullUrlWithQuery(['formato' => 'pdf', 'page' => null]) }}">Baixar PDF</a>
+                        <a class="btn btn-outline-primary" href="{{ request()->fullUrlWithQuery(['formato' => 'csv', 'page' => null]) }}">Baixar planilha (CSV)</a>
+                    @endif
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                        Imprimir
                     </button>
                 </div>
                 <div class="ets-print-header">
-                    <strong>Análise de Cargas Horárias de Cursos — ETS/UFPB</strong>
+                    <strong>Carga Horária de Cursos (CHC) — ETS/UFPB</strong>
                     <div class="small">Emissão: {{ now()->format('d/m/Y H:i') }}</div>
                 </div>
             @endif

@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Manual do Usuário - ETS/UFPB')
+@section('title', 'Manual do Usuário - CHC - ETS/UFPB')
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h2 class="fw-bold mb-1">Manual do Usuário</h2>
-        <p class="text-muted mb-0">Sistema de Análise de Cargas Horárias de Cursos — ETS/UFPB</p>
+        <p class="text-muted mb-0">Carga Horária de Cursos (CHC) — ETS/UFPB</p>
     </div>
     <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-sm">Voltar ao Dashboard</a>
 </div>
@@ -16,7 +16,7 @@
 
 <div class="card card-dashboard mb-3"><div class="card-body">
     <h5 class="fw-bold">1. Acesso e perfis</h5>
-    <p>Entre com seu e-mail e senha na página de login. Para encerrar a sessão, clique em <strong>Sair</strong>, no canto superior direito.</p>
+    <p>Entre com seu e-mail e senha na página de login. Para encerrar a sessão, clique em <strong>Sair</strong>, no canto superior direito. O botão <strong>Portal Gateway</strong>, no topo da tela de entrada e de todas as páginas, volta à seleção de sistemas (SPD, ED e CHC).</p>
     <p class="mb-0"><strong>Administrador:</strong> gerencia os registros e os visitantes. <strong>Visitante:</strong> consulta as informações, sem permissão para cadastrar, editar ou excluir.</p>
 </div></div>
 
@@ -71,7 +71,8 @@
 
 <div class="card card-dashboard mb-3"><div class="card-body">
     <h5 class="fw-bold">7. Extratos de Carga Horária</h5>
-    <p class="mb-0">Expanda <strong>Extratos de Carga Horária</strong> e escolha <strong>Por Curso</strong>, <strong>Por Semestre</strong> ou <strong>Por Docente</strong>. Consulte as horas previstas, cumpridas e restantes de acordo com os registros e filtros disponíveis em cada página.</p>
+    <p>Expanda <strong>Extratos de Carga Horária</strong> e escolha <strong>Por Curso</strong>, <strong>Por Semestre</strong> ou <strong>Por Docente</strong>. Consulte as horas previstas, cumpridas e restantes de acordo com os registros e filtros disponíveis em cada página.</p>
+    <p class="mb-0"><strong>Baixar relatórios:</strong> nos extratos, no acompanhamento de uma oferta de curso e no relatório de acesso dos visitantes, use <strong>Baixar PDF</strong> (para imprimir ou enviar) ou <strong>Baixar planilha (CSV)</strong> (abre no Excel). O arquivo sai com os filtros aplicados na tela; no relatório de acessos, traz todos os registros do filtro, não só a página exibida.</p>
 </div></div>
 
 @if(auth()->user()->perfil === 'admin')

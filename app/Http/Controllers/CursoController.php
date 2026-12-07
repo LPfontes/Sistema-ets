@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Curso;
+use App\Support\RelatorioDownload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -88,7 +89,7 @@ public function selecionarCursoExtrato()
  * Este método apenas consulta informações.
  * Nenhum dado é alterado no banco.
  */
-public function analisarCargaHoraria(Curso $curso)
+public function analisarCargaHoraria(Request $request, Curso $curso)
 {
     // Busca os módulos do curso e suas disciplinas.
     // O relacionamento "modulos" deve existir no Model Curso.
@@ -126,6 +127,31 @@ public function analisarCargaHoraria(Curso $curso)
             'diferenca' => $diferenca,
         ];
     });
+
+    // US13: o mesmo relatório para baixar em PDF ou planilha.
+    if ($formato = RelatorioDownload::formato($request)) {
+        $h = fn ($valor) => RelatorioDownload::horas($valor);
+        return RelatorioDownload::responder([
+            'titulo' => 'Análise de carga horária por curso',
+            'info' => ['Curso: ' . $curso->nome],
+            'resumo' => [
+                ['CH oficial', $h($analise->sum('carga_horaria_oficial'))],
+                ['CH disciplinas', $h($analise->sum('carga_horaria_disciplinas'))],
+                ['Diferença', $h($analise->sum('diferenca'))],
+            ],
+            'secoes' => [[
+                'colunas' => [['titulo' => 'Semestre curricular', 'peso' => 1.8], ['titulo' => 'Qtd. módulos', 'num' => true], ['titulo' => 'Qtd. disciplinas', 'num' => true],
+                    ['titulo' => 'CH oficial', 'num' => true], ['titulo' => 'CH disciplinas', 'num' => true], ['titulo' => 'Diferença', 'num' => true]],
+                'linhas' => $analise->map(fn ($dados) => [
+                    $dados['periodo'] . 'º semestre', $dados['quantidade_modulos'], $dados['quantidade_disciplinas'],
+                    $h($dados['carga_horaria_oficial']), $h($dados['carga_horaria_disciplinas']), $h($dados['diferenca']),
+                ])->values()->all(),
+                'total' => ['Total geral', $analise->sum('quantidade_modulos'), $analise->sum('quantidade_disciplinas'),
+                    $h($analise->sum('carga_horaria_oficial')), $h($analise->sum('carga_horaria_disciplinas')), $h($analise->sum('diferenca'))],
+                'vazio' => 'Nenhum módulo cadastrado para este curso.',
+            ]],
+        ], $formato, 'analise-carga-horaria-' . \Illuminate\Support\Str::slug($curso->nome));
+    }
 
     // Envia o curso e os cálculos para a página de análise.
     return view('cursos.analise-carga-horaria', compact('curso', 'analise'));

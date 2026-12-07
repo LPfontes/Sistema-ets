@@ -7,6 +7,7 @@ use App\Models\Docente;
 use App\Models\OfertaCurso;
 use App\Models\OfertaDisciplina;
 use App\Models\Semestre;
+use App\Support\RelatorioDownload;
 use Illuminate\Http\Request;
 
 /**
@@ -22,6 +23,47 @@ class ExtratoController extends Controller
         $cumpridas = $ofertas->sum('carga_horaria_cumprida');
         return ['previstas' => $previstas, 'cumpridas' => $cumpridas,
             'restantes' => max(0, $previstas - $cumpridas)];
+    }
+
+    private static function percentualDe(array $totais): float
+    {
+        return $totais['previstas'] > 0 ? min(100, max(0, $totais['cumpridas'] / $totais['previstas'] * 100)) : 0;
+    }
+
+    /** Totais no formato dos cartões de resumo do arquivo baixado. */
+    private function resumo(array $totais): array
+    {
+        return [
+            ['Previstas', RelatorioDownload::horas($totais['previstas'])],
+            ['Cumpridas', RelatorioDownload::horas($totais['cumpridas'])],
+            ['Restantes', RelatorioDownload::horas($totais['restantes'])],
+            ['Percentual cumprido', RelatorioDownload::percentual(self::percentualDe($totais))],
+        ];
+    }
+
+    private function resumoTexto(array $totais): string
+    {
+        return RelatorioDownload::horas($totais['previstas']) . ' previstas · ' . RelatorioDownload::horas($totais['cumpridas']) . ' cumpridas · '
+            . RelatorioDownload::horas($totais['restantes']) . ' restantes · ' . RelatorioDownload::percentual(self::percentualDe($totais)) . ' cumprido';
+    }
+
+    /** Previstas, cumpridas, restantes e progresso de uma oferta de disciplina. */
+    private function horasDaOferta($item): array
+    {
+        $previstas = (float) $item->carga_horaria_prevista;
+        $cumpridas = (float) $item->carga_horaria_cumprida;
+        $percentual = $previstas > 0 ? min(100, max(0, $cumpridas / $previstas * 100)) : 0;
+        return [RelatorioDownload::horas($previstas), RelatorioDownload::horas($cumpridas),
+            RelatorioDownload::horas(max(0, $previstas - $cumpridas)), RelatorioDownload::percentual($percentual)];
+    }
+
+    private function periodoTexto(array $filtros): string
+    {
+        $inicio = $filtros['inicio'] ?? null;
+        $fim = $filtros['fim'] ?? null;
+        if (!$inicio && !$fim) return 'Período: todos';
+        if ($inicio && $fim) return "Período: de $inicio até $fim";
+        return $inicio ? "Período: a partir de $inicio" : "Período: até $fim";
     }
 
     /** Agrupa por semestre, respeitando filtros opcionais de curso e intervalo. */
@@ -51,6 +93,34 @@ class ExtratoController extends Controller
             ->sortKeys()->map(fn ($grupo, $periodo) => [
                 'periodo' => $periodo, 'totais' => $this->totais($grupo), 'ofertas' => $grupo,
             ]);
+        if ($formato = RelatorioDownload::formato($request)) {
+            $curso = !empty($filtros['curso_id']) ? Curso::find($filtros['curso_id']) : null;
+            $oferta = !empty($filtros['oferta_curso_id']) ? OfertaCurso::with('curso')->find($filtros['oferta_curso_id']) : null;
+            $colunas = [['titulo' => 'Disciplina', 'peso' => 2.6], ['titulo' => 'Curso', 'peso' => 2], ['titulo' => 'Oferta', 'peso' => 0.8],
+                ['titulo' => 'Docente', 'peso' => 2], ['titulo' => 'Previstas', 'num' => true], ['titulo' => 'Cumpridas', 'num' => true],
+                ['titulo' => 'Restantes', 'num' => true], ['titulo' => 'Progresso', 'num' => true]];
+            $secoes = $linhas->map(fn ($linha) => [
+                'titulo' => $linha['periodo'],
+                'subtitulo' => $this->resumoTexto($linha['totais']),
+                'colunas' => $colunas,
+                'linhas' => $linha['ofertas']->map(fn ($item) => [
+                    $item->disciplina?->nome, $item->disciplina?->curso?->nome,
+                    $item->oferta_curso_id ? '#' . $item->oferta_curso_id : 'Avulsa',
+                    $item->docente?->nome ?? 'Não atribuído', ...$this->horasDaOferta($item),
+                ])->values()->all(),
+            ])->values()->all();
+            return RelatorioDownload::responder([
+                'titulo' => 'Extrato de carga horária por semestre',
+                'paisagem' => true,
+                'info' => [
+                    'Curso: ' . ($curso?->nome ?? 'Todos os cursos'),
+                    'Oferta de curso: ' . ($oferta ? '#' . $oferta->id . ' — ' . $oferta->curso?->nome : 'Todas (inclusive avulsas)'),
+                    $this->periodoTexto($filtros),
+                ],
+                'resumo' => $this->resumo($this->totais($ofertas)),
+                'secoes' => $secoes ?: [['colunas' => $colunas, 'linhas' => [], 'vazio' => 'Nenhuma oferta de disciplina encontrada para os filtros.']],
+            ], $formato, 'extrato-por-semestre');
+        }
         return view('extratos.semestre', [
             'linhas' => $linhas, 'totais' => $this->totais($ofertas),
             'cursos' => Curso::orderBy('nome')->get(),
@@ -86,6 +156,28 @@ class ExtratoController extends Controller
             'totais' => $this->totais($grupo),
             'ofertas' => $grupo->sortBy(fn ($o) => $o->semestre?->identificador),
         ])->sortBy(fn ($item) => $item['docente']?->nome);
+        if ($formato = RelatorioDownload::formato($request)) {
+            $docente = !empty($filtros['docente_id']) ? Docente::find($filtros['docente_id']) : null;
+            $colunas = [['titulo' => 'Período', 'peso' => 0.9], ['titulo' => 'Disciplina', 'peso' => 2.6], ['titulo' => 'Curso', 'peso' => 2],
+                ['titulo' => 'Oferta', 'peso' => 0.8], ['titulo' => 'Previstas', 'num' => true], ['titulo' => 'Cumpridas', 'num' => true],
+                ['titulo' => 'Restantes', 'num' => true], ['titulo' => 'Progresso', 'num' => true]];
+            $secoes = $linhas->map(fn ($linha) => [
+                'titulo' => $linha['docente']?->nome ?? 'Docente não encontrado',
+                'subtitulo' => $this->resumoTexto($linha['totais']),
+                'colunas' => $colunas,
+                'linhas' => $linha['ofertas']->map(fn ($item) => [
+                    $item->semestre?->identificador, $item->disciplina?->nome, $item->disciplina?->curso?->nome,
+                    $item->oferta_curso_id ? '#' . $item->oferta_curso_id : 'Avulsa', ...$this->horasDaOferta($item),
+                ])->values()->all(),
+            ])->values()->all();
+            return RelatorioDownload::responder([
+                'titulo' => 'Extrato de carga horária por docente',
+                'paisagem' => true,
+                'info' => ['Docente: ' . ($docente?->nome ?? 'Todos os docentes'), $this->periodoTexto($filtros)],
+                'resumo' => $this->resumo($this->totais($ofertas)),
+                'secoes' => $secoes ?: [['colunas' => $colunas, 'linhas' => [], 'vazio' => 'Nenhuma oferta atribuída a docente encontrada.']],
+            ], $formato, 'extrato-por-docente');
+        }
         return view('extratos.docente', [
             'linhas' => $linhas, 'totais' => $this->totais($ofertas),
             'docentes' => Docente::orderBy('nome')->get(), 'filtros' => $filtros,
