@@ -17,6 +17,14 @@ class OfertaDisciplina extends Model
      * Informa ao Laravel qual tabela do banco
      * de dados corresponde a este Model.
      */
+    // Situação calculada a partir das horas, sem alterar o histórico.
+    public function getSituacaoChAttribute(): string
+    {
+        $p = (int) $this->carga_horaria_prevista;
+        $c = (int) $this->carga_horaria_cumprida;
+        return $p <= 0 ? 'Sem previsão' : ($c > $p ? 'Revisar horas' : ($c === $p ? 'CH concluída' : ($c > 0 ? 'Em andamento' : 'Não iniciada')));
+    }
+
     protected $table = 'oferta_disciplinas';
 
     /*
@@ -33,6 +41,7 @@ class OfertaDisciplina extends Model
         'carga_horaria_prevista',
         'carga_horaria_cumprida',
         'horas_legadas',
+        'quantidade_alunos',
         'oferta_curso_id',
     ];
 

@@ -168,6 +168,7 @@ public function store(
         ],
 
         'quantidade_turmas' => 'required|integer|min:1',
+        'quantidade_alunos' => 'nullable|integer|min:0|max:2147483647',
 
         'situacao' => 'required|in:Planejada,Em andamento,Concluída',
 
@@ -398,6 +399,7 @@ $oferta = OfertaCurso::with('semestreFinal')->findOrFail($id);
             'semestre_id' => 'required|exists:semestres,id',
             'periodo_final' => ['required', 'regex:/^\d{4}\.[12]$/'],
             'quantidade_turmas' => 'required|integer|min:1',
+        'quantidade_alunos' => 'nullable|integer|min:0|max:2147483647',
             'situacao' => 'required|in:Planejada,Em andamento,Concluída',
             'observacao' => 'nullable|string|max:2000',
         ]);

@@ -25,8 +25,9 @@
     <p>Clique no nome de um grupo para expandir ou recolher suas opções:</p>
     <ul class="mb-0">
         <li><strong>Gestão Acadêmica:</strong> Cursos, Módulos, Semestres, Disciplinas e Docentes.</li>
-        <li><strong>Ofertas e Aulas:</strong> Ofertas de Cursos, Ofertas de Disciplinas e Registro de Aulas e Carga Horária.</li>
-        <li><strong>Extratos de Carga Horária:</strong> Por Curso, Por Semestre e Por Docente.</li>
+        <li><strong>Ofertas e Aulas:</strong> Ofertas de Cursos, Ofertas de Disciplinas, Registro de Aulas e Carga Horária e Ofertas Concluídas.</li>
+        <li><strong>Extratos de Carga Horária:</strong> Carga Horária de Curso por Semestre, Carga Horária de Docente por Semestre, Carga Horária Curricular, Execução da Carga Horária por Semestre e Execução da Carga Horária por Docente.</li>
+        <li><strong>Indicadores Acadêmicos:</strong> Relação Aluno-Docente (RAP) e Quantidade de Alunos por Docente.</li>
         @if(auth()->user()->perfil === 'admin')
         <li><strong>Administração:</strong> Visitantes e Relatório de Acesso dos Visitantes.</li>
         @endif
@@ -37,8 +38,8 @@
 <div class="card card-dashboard mb-3"><div class="card-body">
     <h5 class="fw-bold">3. Novo Dashboard</h5>
     <p>O Dashboard apresenta quatro indicadores gerais: <strong>Cursos</strong>, <strong>Disciplinas</strong>, <strong>Docentes</strong> e <strong>Ofertas de Cursos</strong>. Os números são obtidos dos registros cadastrados no sistema e não mudam com os filtros de carga horária.</p>
-    <p>Na parte inferior, consulte as <strong>Ofertas de Cursos Recentes</strong> e use os links <strong>Acompanhar</strong> para abrir o acompanhamento detalhado. A seção <strong>Acesso rápido</strong> contém atalhos para Cursos, Ofertas de Cursos, Registro de Aulas e Extrato por Semestre.</p>
-    <p class="mb-0">Os avisos antigos de funcionalidades em desenvolvimento foram retirados do Dashboard.</p>
+    <p>Na parte inferior, consulte as <strong>Ofertas de Cursos Recentes</strong> e use os links <strong>Acompanhar</strong> para abrir o acompanhamento detalhado. A seção <strong>Acesso rápido</strong> contém atalhos para Cursos, Ofertas de Cursos, Registro de Aulas e Execução da Carga Horária por Semestre.</p>
+
 </div></div>
 
 <div class="card card-dashboard mb-3"><div class="card-body">
@@ -51,7 +52,7 @@
         <li>Clique em <strong>Filtrar</strong> quando necessário. Os campos também aplicam os filtros ao serem alterados.</li>
         <li>Para voltar ao resumo geral, clique em <strong>Limpar filtros</strong>.</li>
     </ol>
-    <p>O resultado mostra <strong>Horas previstas</strong>, <strong>Horas cumpridas</strong>, <strong>Horas restantes</strong> e o <strong>percentual de progresso</strong>.</p>
+    <p>O resultado mostra <strong>CH oficial do curso (quando selecionado), horas previstas</strong>, <strong>Horas cumpridas</strong>, <strong>Horas restantes</strong> e o <strong>percentual de progresso</strong>.</p>
     <p>Quando uma oferta específica está selecionada, aparece o botão <strong>Ver acompanhamento detalhado desta oferta</strong>.</p>
     <div class="alert alert-warning mb-0"><strong>Atenção:</strong> o resumo considera as ofertas de disciplinas vinculadas às ofertas de cursos no filtro selecionado. Disciplinas sem esse vínculo não entram no cálculo. As horas cumpridas refletem os registros de execução consolidados no sistema.</div>
 </div></div>
@@ -65,13 +66,20 @@
 
 <div class="card card-dashboard mb-3"><div class="card-body">
     <h5 class="fw-bold">6. Ofertas, aulas e carga horária</h5>
-    <p>Em <strong>Ofertas de Cursos</strong>, consulte as ofertas por período e acesse seu acompanhamento. Em <strong>Ofertas de Disciplinas</strong>, consulte as disciplinas ofertadas e seus vínculos.</p>
-    <p class="mb-0">Em <strong>Registro de Aulas e Carga Horária</strong>, o administrador informa a aula realizada, sua data, tipo, conteúdo e quantidade de horas. Esses registros alimentam o acompanhamento e os extratos.</p>
+    <p>Em <strong>Ofertas de Cursos</strong>, consulte as ofertas por período e acesse seu acompanhamento. Em <strong>Ofertas de Disciplinas</strong>, consulte as disciplinas ofertadas e seus vínculos. Informe a quantidade de alunos de cada oferta de disciplina. Nas ofertas de cursos, informe o total de alunos matriculados, considerando todas as turmas.</p>
+    <p class="mb-0">Em <strong>Registro de Aulas e Carga Horária</strong>, o administrador informa a aula realizada, sua data, tipo, conteúdo e quantidade de horas. Esses registros alimentam o acompanhamento e os extratos. O sistema impede registrar horas acima da carga prevista.</p>
 </div></div>
 
 <div class="card card-dashboard mb-3"><div class="card-body">
     <h5 class="fw-bold">7. Extratos de Carga Horária</h5>
-    <p>Expanda <strong>Extratos de Carga Horária</strong> e escolha <strong>Por Curso</strong>, <strong>Por Semestre</strong> ou <strong>Por Docente</strong>. Consulte as horas previstas, cumpridas e restantes de acordo com os registros e filtros disponíveis em cada página.</p>
+    <ul>
+        <li><strong>Carga Horária de Curso por Semestre (US9):</strong> selecione curso, De e Até. Consulte a carga prevista presencial, EAD e total por semestre.</li>
+        <li><strong>Carga Horária de Docente por Semestre (US10):</strong> selecione docente, De e Até. Consulte as horas previstas por tipo e semestre.</li>
+        <li><strong>Carga Horária Curricular:</strong> selecione o curso para comparar a carga oficial dos módulos com a soma das disciplinas cadastradas. A diferença não representa aulas restantes.</li>
+        <li><strong>Execução da Carga Horária por Semestre:</strong> selecione a oferta de curso. Sem datas informadas, o relatório considera todo o período da oferta. Consulte previsão, execução, saldo e progresso.</li>
+        <li><strong>Execução da Carga Horária por Docente:</strong> consulte as horas previstas, cumpridas e restantes do docente conforme os filtros disponíveis.</li>
+    </ul>
+    <p>Use Imprimir / Salvar em PDF nas páginas de relatório. Na janela do navegador, escolha a impressora ou Salvar como PDF.</p>
     <p class="mb-0"><strong>Baixar relatórios:</strong> nos extratos, no acompanhamento de uma oferta de curso e no relatório de acesso dos visitantes, use <strong>Baixar PDF</strong> (para imprimir ou enviar) ou <strong>Baixar planilha (CSV)</strong> (abre no Excel). O arquivo sai com os filtros aplicados na tela; no relatório de acessos, traz todos os registros do filtro, não só a página exibida.</p>
 </div></div>
 
@@ -93,4 +101,14 @@
         <li>Antes de alterações importantes nos cadastros, confira se os dados estão corretos.</li>
     </ul>
 </div></div>
+<div class="card card-dashboard mb-3"><div class="card-body">
+    <h5 class="fw-bold">10. Indicadores Acadêmicos</h5>
+    <h6>Relação Aluno-Docente (US14)</h6>
+    <p>Abra Indicadores Acadêmicos → Relação Aluno-Docente (RAP). A tabela apresenta todos os cursos. A RAP divide o total de alunos das ofertas em andamento pelo número de docentes distintos vinculados às disciplinas dessas ofertas. Se faltarem quantidades de alunos ou docentes, a RAP não é calculada.</p>
+    <h6>Quantidade de Alunos por Docente (US15)</h6>
+    <p>Selecione o docente, os semestres De e Até e clique em Consultar. O relatório mostra o total de alunos, o número de ofertas de disciplinas e os resultados por semestre. O cálculo soma matrículas nas disciplinas; um aluno que frequenta duas disciplinas pode ser contado duas vezes. Quantidades não informadas tornam o resultado incompleto.</p>
+    <p class="mb-0">Os dois relatórios estão disponíveis para consulta por administradores e visitantes e podem ser impressos ou salvos em PDF.</p>
+</div></div>
+<div class="card card-dashboard mb-3"><div class="card-body">
+<h5 class="fw-bold">11. Ofertas Concluídas</h5><p>Abra Ofertas e Aulas → Ofertas Concluídas. Consulte ofertas administrativamente concluídas e com carga horária integralizada. Filtre por curso ou intervalo de encerramento e clique no nome do curso.</p><p class="mb-0">O relatório apresenta alunos matriculados, turmas, cargas horárias, módulos, disciplinas por semestre e docentes vinculados à oferta. Utilize Imprimir / Salvar em PDF. Os dados refletem os cadastros atuais, não uma cópia histórica imutável.</p></div></div>
 @endsection

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Utiliza a paginação do Bootstrap 5 em todo o sistema.
+        Paginator::useBootstrapFive();
+
         if (
             str_starts_with((string) config('app.url'), 'https://') ||
             request()->header('X-Forwarded-Proto') === 'https'

@@ -38,6 +38,11 @@ use App\Http\Controllers\OfertaCursoController;
 
 
 Route::middleware('auth')->group(function () {
+    Route::get('/ofertas-concluidas', [\App\Http\Controllers\OfertaConcluidaController::class, 'index'])->name('ofertas-concluidas.index');
+    Route::get('/ofertas-concluidas/{oferta}', [\App\Http\Controllers\OfertaConcluidaController::class, 'show'])->name('ofertas-concluidas.show');
+Route::get('/indicadores/rap', [\App\Http\Controllers\IndicadorAcademicoController::class, 'rap'])->name('indicadores.rap');
+Route::get('/indicadores/alunos', [\App\Http\Controllers\IndicadorAcademicoController::class, 'alunos'])->name('indicadores.alunos');
+
 
 Route::get('/', [DashboardController::class, 'index'])
     ->name('dashboard');
@@ -161,6 +166,8 @@ Route::resource('ofertas-cursos', OfertaCursoController::class)->only(['index', 
 
 
 // Extratos baseados em horas previstas e horas efetivamente registradas.
+Route::get('/extratos/carga-curso-semestre', [\App\Http\Controllers\CargaCursoSemestreController::class, 'index'])->name('extratos.carga-curso-semestre');
+Route::get('/extratos/carga-docente-semestre', [\App\Http\Controllers\CargaDocenteSemestreController::class, 'index'])->name('extratos.carga-docente-semestre');
 Route::get('/extratos/semestre', [ExtratoController::class, 'semestre'])->name('extratos.semestre');
 Route::get('/extratos/docente', [ExtratoController::class, 'docente'])->name('extratos.docente');
 

@@ -145,18 +145,18 @@ do OfertaDisciplinaController.
 
                 {{-- Associação opcional com uma oferta específica do curso. --}}
                 <div class="mb-3">
-                    <label for="oferta_curso_id" class="form-label">Oferta de Curso (turma/coorte)</label>
+                    <label for="oferta_curso_id" class="form-label">Oferta de Curso</label>
                     <select id="oferta_curso_id" name="oferta_curso_id" class="form-select">
-                        <option value="">Sem vínculo (oferta antiga ou avulsa)</option>
+                        <option value="">Sem vínculo com uma oferta de curso</option>
                         @foreach ($ofertasCursos as $ofertaCurso)
                             <option value="{{ $ofertaCurso->id }}"
                                 @selected(old('oferta_curso_id', null) == $ofertaCurso->id)>
-                                #{{ $ofertaCurso->id }} — {{ $ofertaCurso->curso?->nome }}
+                                {{ $ofertaCurso->curso?->nome }}
                                 ({{ $ofertaCurso->semestre?->identificador }} a {{ $ofertaCurso->semestreFinal?->identificador ?? '?' }})
                             </option>
                         @endforeach
                     </select>
-                    <div class="form-text">Escolha a oferta correta para que os extratos não misturem turmas diferentes.</div>
+                    <div class="form-text">Selecione a oferta de curso correspondente à disciplina.</div>
                 </div>
 
                 {{-- DOCENTE --}}
@@ -216,13 +216,13 @@ do OfertaDisciplinaController.
 
                 </div>
 
-                {{-- Registro manual das horas efetivamente cumpridas. --}}
+                {{-- Quantidade de alunos matriculados nesta oferta. --}}
                 <div class="mb-3">
-                    <label for="carga_horaria_cumprida" class="form-label">Horas cumpridas anteriores ao registro de aulas *</label>
-                    <input type="number" id="carga_horaria_cumprida" name="carga_horaria_cumprida"
-                        class="form-control" min="0" required
-                        value="{{ old('carga_horaria_cumprida', 0) }}">
-                    <div class="form-text">Se não houver horas anteriores, deixe 0. Aulas novas serão registradas no módulo Registro de Aulas.</div>
+                    <label for="quantidade_alunos" class="form-label">Quantidade de Alunos</label>
+                    <input type="number" id="quantidade_alunos" name="quantidade_alunos"
+                        class="form-control" min="0" max="2147483647" step="1"
+                        value="{{ old('quantidade_alunos') }}">
+                    <div class="form-text">Informe a quantidade de alunos matriculados nesta oferta. Deixe vazio se ainda não souber.</div>
                 </div>
 
                 {{-- BOTÕES --}}

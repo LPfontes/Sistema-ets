@@ -14,7 +14,7 @@
                 <option value="">Todas as ofertas</option>
                 @foreach($ofertas as $oferta)
                     <option value="{{ $oferta->id }}" @selected(($filtros['oferta_disciplina_id'] ?? '') == $oferta->id)>
-                        #{{ $oferta->id }} — {{ $oferta->disciplina?->nome }} — {{ $oferta->semestre?->identificador }} — {{ $oferta->docente?->nome ?? 'Sem docente' }}
+                        {{ $oferta->disciplina?->nome }} — {{ $oferta->semestre?->identificador }} — {{ $oferta->docente?->nome ?? 'Sem docente' }}
                     </option>
                 @endforeach
             </select>

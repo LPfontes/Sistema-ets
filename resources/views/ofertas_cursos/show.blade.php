@@ -212,7 +212,9 @@ Relacionamentos:
             --}}
             <div class="mb-3">
 
-                <strong>Quantidade de Turmas:</strong>
+                <strong>Quantidade de Alunos Matriculados:</strong>
+<p>{{ $oferta->quantidade_alunos ?? 'Não informada' }}</p>
+<strong>Quantidade de Turmas:</strong>
 
                 <p class="mb-0">
                     {{ $oferta->quantidade_turmas }}

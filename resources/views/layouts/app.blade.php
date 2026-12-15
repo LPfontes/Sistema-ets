@@ -110,18 +110,27 @@
                 <a href="{{ route('docentes.index') }}" class="{{ request()->routeIs('docentes.*') ? 'active' : '' }}">Docentes</a>
             </details>
 
-            <details class="ets-group" @if(request()->routeIs('ofertas-cursos.*', 'ofertas-disciplinas.*', 'registros-aulas.*')) open @endif>
+            <details class="ets-group" @if(request()->routeIs('ofertas-cursos.*', 'ofertas-disciplinas.*', 'registros-aulas.*', 'ofertas-concluidas.*')) open @endif>
                 <summary>Ofertas e Aulas</summary>
                 <a href="{{ route('ofertas-cursos.index') }}" class="{{ request()->routeIs('ofertas-cursos.*') ? 'active' : '' }}">Ofertas de Cursos</a>
                 <a href="{{ route('ofertas-disciplinas.index') }}" class="{{ request()->routeIs('ofertas-disciplinas.*') ? 'active' : '' }}">Ofertas de Disciplinas</a>
                 <a href="{{ route('registros-aulas.index') }}" class="{{ request()->routeIs('registros-aulas.*') ? 'active' : '' }}">Registro de Aulas e Carga Horária</a>
+                <a href="{{ route('ofertas-concluidas.index') }}" class="{{ request()->routeIs('ofertas-concluidas.*') ? 'active' : '' }}">Ofertas Concluídas</a>
             </details>
 
-            <details class="ets-group" @if(request()->routeIs('extratos.*')) open @endif>
+            <details class="ets-group" @if(request()->routeIs('extratos.*', 'cursos.analise-carga-horaria')) open @endif>
                 <summary>Extratos de Carga Horária</summary>
-                <a href="{{ route('extratos.curso') }}">Por Curso</a>
-                <a href="{{ route('extratos.semestre') }}">Por Semestre</a>
-                <a href="{{ route('extratos.docente') }}">Por Docente</a>
+                <a href="{{ route('extratos.carga-curso-semestre') }}">Carga Horária de Curso por Semestre</a>
+                <a href="{{ route('extratos.carga-docente-semestre') }}">Carga Horária de Docente por Semestre</a>
+                <a href="{{ route('extratos.curso') }}" class="{{ request()->routeIs('extratos.curso', 'cursos.analise-carga-horaria') ? 'active' : '' }}">Carga Horária Curricular</a>
+                <a href="{{ route('extratos.semestre') }}">Execução da Carga Horária por Semestre</a>
+                <a href="{{ route('extratos.docente') }}">Execução da Carga Horária por Docente</a>
+            </details>
+
+            <details class="ets-group" @if(request()->routeIs('indicadores.*')) open @endif>
+                <summary>Indicadores Acadêmicos</summary>
+                <a href="{{ route('indicadores.rap') }}" class="{{ request()->routeIs('indicadores.rap') ? 'active' : '' }}">Relação Aluno-Docente (RAP)</a>
+                <a href="{{ route('indicadores.alunos') }}" class="{{ request()->routeIs('indicadores.alunos') ? 'active' : '' }}">Quantidade de Alunos por Docente</a>
             </details>
 
             @if(auth()->user()->perfil === 'admin')
@@ -148,7 +157,8 @@
                     'disciplinas.index', 'docentes.index',
                     'ofertas-cursos.index', 'ofertas-disciplinas.index',
                     'registros-aulas.index', 'visitantes.index',
-                    'relatorios.acessos', 'extratos.*',
+                    'ofertas-concluidas.index', 'ofertas-concluidas.show',
+                    'relatorios.acessos', 'extratos.*', 'indicadores.*',
                     'cursos.analise-carga-horaria',
                     'cursos.show', 'modulos.show', 'semestres.show',
                     'disciplinas.show', 'docentes.show',

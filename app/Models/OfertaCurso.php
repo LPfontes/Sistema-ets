@@ -44,6 +44,7 @@ class OfertaCurso extends Model
         'semestre_id',
         'semestre_fim_id',
         'quantidade_turmas',
+        'quantidade_alunos',
         'situacao',
         'observacao',
     ];

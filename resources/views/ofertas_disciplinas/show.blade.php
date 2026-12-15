@@ -54,6 +54,10 @@
                 <strong>Carga Horária Prevista:</strong>
                 {{ $oferta->carga_horaria_prevista }} horas
             </p>
+            <p>
+                <strong>Quantidade de Alunos:</strong>
+                {{ $oferta->quantidade_alunos ?? "Não informada" }}
+            </p>
 
         </div>
 

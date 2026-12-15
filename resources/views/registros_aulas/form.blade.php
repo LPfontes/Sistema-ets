@@ -16,12 +16,13 @@
                 <select class="form-select" name="oferta_disciplina_id" id="oferta_disciplina_id" required>
                     <option value="">Selecione a oferta</option>
                     @foreach($ofertas as $oferta)
-                        <option value="{{ $oferta->id }}" @selected(old('oferta_disciplina_id', $registro->oferta_disciplina_id ?? request('oferta_disciplina_id')) == $oferta->id)>
-                            #{{ $oferta->id }} — {{ $oferta->disciplina?->nome }} — {{ $oferta->semestre?->identificador }} — {{ $oferta->docente?->nome ?? 'Sem docente' }} ({{ $oferta->carga_horaria_prevista }}h previstas)
+                        <option data-prevista="{{ $oferta->carga_horaria_prevista }}" data-cumprida="{{ $oferta->carga_horaria_cumprida }}" data-edicao="{{ $registro->exists && $registro->oferta_disciplina_id == $oferta->id ? $registro->horas_realizadas : 0 }}" value="{{ $oferta->id }}" @selected(old('oferta_disciplina_id', $registro->oferta_disciplina_id ?? request('oferta_disciplina_id')) == $oferta->id)>
+                            {{ $oferta->disciplina?->nome }} — {{ $oferta->semestre?->identificador }} — {{ $oferta->docente?->nome ?? 'Sem docente' }} ({{ $oferta->carga_horaria_prevista }}h previstas)
                         </option>
                     @endforeach
                 </select>
             </div>
+            <div id="saldo-aula" class="alert alert-info" aria-live="polite" hidden></div>
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <label for="data_aula" class="form-label">Data da aula *</label>
@@ -46,9 +47,25 @@
             </div>
             <div class="d-flex justify-content-end gap-2">
                 <a class="btn btn-secondary" href="{{ route('registros-aulas.index') }}">Cancelar</a>
-                <button class="btn btn-primary">Salvar Aula</button>
+                <button id="salvar-aula" class="btn btn-primary">Salvar Aula</button>
             </div>
         </form>
     </div></div>
 </div>
+<script>
+// Na edição, devolve as horas do próprio registro ao saldo disponível.
+(() => {
+ const select = document.getElementById('oferta_disciplina_id'), horas = document.getElementById('horas_realizadas'), aviso = document.getElementById('saldo-aula'), botao = document.getElementById('salvar-aula');
+ function atualizar() {
+  const o = select.selectedOptions[0];
+  if (!o || !o.value) { aviso.hidden = true; botao.disabled = true; return; }
+  const p = Number(o.dataset.prevista), c = Number(o.dataset.cumprida), saldo = Math.max(0,p-c+Number(o.dataset.edicao));
+  aviso.hidden = false;
+  aviso.textContent = `CH prevista: ${p}h | Cumprida: ${c}h | Restante: ${Math.max(0,p-c)}h | Disponível para este registro: ${saldo}h. ` + (saldo === 0 ? 'Carga horária atingida. Novas aulas bloqueadas.' : Number(horas.value)>saldo ? 'Horas acima do saldo disponível.' : '');
+  aviso.className = 'alert ' + (saldo === 0 || Number(horas.value)>saldo ? 'alert-warning' : 'alert-info');
+  horas.max = Math.min(24,saldo); botao.disabled = saldo === 0 || Number(horas.value)>saldo;
+ }
+ select.addEventListener('change',atualizar); horas.addEventListener('input',atualizar); atualizar();
+})();
+</script>
 @endsection

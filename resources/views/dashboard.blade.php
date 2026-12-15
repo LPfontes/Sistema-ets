@@ -84,7 +84,7 @@
             <a class="btn btn-outline-primary text-start" href="{{ route('cursos.index') }}">Cursos</a>
             <a class="btn btn-outline-primary text-start" href="{{ route('ofertas-cursos.index') }}">Ofertas de Cursos</a>
             <a class="btn btn-outline-primary text-start" href="{{ route('registros-aulas.index') }}">Registro de Aulas</a>
-            <a class="btn btn-outline-primary text-start" href="{{ route('extratos.semestre') }}">Extrato por Semestre</a>
+            <a class="btn btn-outline-primary text-start" href="{{ route('extratos.semestre') }}">Execução da Carga Horária por Semestre</a>
         </div>
     </div></div></div>
 </div>

@@ -116,7 +116,8 @@ index() do OfertaDisciplinaController.
                                 <th>Disciplina</th>
                                 <th>Semestre</th>
                                 <th>Docente</th>
-                                <th>Carga Horária</th>
+                                <th>CH prevista</th><th>CH cumprida</th><th>CH restante</th><th>Situação da CH</th>
+                                <th>Quantidade de Alunos</th>
                                 <th>Ações</th>
                             </tr>
 
@@ -146,6 +147,8 @@ index() do OfertaDisciplinaController.
                                     <td>
                                         {{ $oferta->carga_horaria_prevista }}h
                                     </td>
+                                    <td>{{ $oferta->carga_horaria_cumprida }}h</td><td>{{ max(0, $oferta->carga_horaria_prevista - $oferta->carga_horaria_cumprida) }}h</td><td>{{ $oferta->situacao_ch }}</td>
+                                    <td>{{ $oferta->quantidade_alunos ?? "Não informada" }}</td>
 
                                                                         
                                     

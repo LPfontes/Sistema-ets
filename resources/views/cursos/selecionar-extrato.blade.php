@@ -2,7 +2,7 @@
 @extends('layouts.app')
 
 {{-- Define o título exibido na aba do navegador --}}
-@section('title', 'Extrato de Carga Horária por Curso')
+@section('title', 'Carga Horária Curricular')
 
 {{-- Início do conteúdo principal --}}
 @section('content')
@@ -11,7 +11,7 @@
 
     {{-- Título da página --}}
     <h2 class="mb-3">
-        Extrato de Carga Horária por Curso
+        Carga Horária Curricular
     </h2>
 
     {{-- Explicação da funcionalidade --}}
@@ -23,7 +23,7 @@
     {{-- Card que contém o formulário --}}
     <div class="card shadow-sm">
 
-        <div class="card-header bg-primary text-white">
+        <div class="card-header bg-light fw-semibold">
             Selecionar Curso
         </div>
 
@@ -72,7 +72,7 @@
                 {{-- Botão para gerar o relatório --}}
                 <button type="submit"
                         class="btn btn-primary">
-                    Gerar Extrato
+                    Consultar
                 </button>
 
             </form>
@@ -87,7 +87,7 @@
     // Localiza o formulário na página.
     const formulario = document.getElementById('formExtratoCurso');
 
-    // Executa quando o usuário clica em Gerar Extrato.
+    // Executa quando o usuário clica em Consultar.
     formulario.addEventListener('submit', function (evento) {
 
         // Impede o envio padrão do formulário.

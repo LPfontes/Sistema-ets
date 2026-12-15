@@ -181,7 +181,7 @@ class OfertaDisciplinaController extends Controller
                 'integer',
                 'min:1',
             ],
-            'carga_horaria_cumprida' => 'required|integer|min:0',
+            'quantidade_alunos' => 'nullable|integer|min:0|max:2147483647',
             'oferta_curso_id' => 'nullable|exists:oferta_cursos,id',
 
         ], [
@@ -216,8 +216,9 @@ class OfertaDisciplinaController extends Controller
         * no $fillable do Model OfertaDisciplina.
         */
         $this->validarVinculo($dados);
-        // Horas informadas no cadastro são o saldo inicial anterior aos registros de aulas.
-        $dados['horas_legadas'] = $dados['carga_horaria_cumprida'];
+        // Novas ofertas começam sem horas cumpridas; as aulas serão registradas separadamente.
+        $dados['horas_legadas'] = 0;
+        $dados['carga_horaria_cumprida'] = 0;
         OfertaDisciplina::create($dados);
 
         /*
@@ -344,7 +345,7 @@ class OfertaDisciplinaController extends Controller
                 'integer',
                 'min:1',
             ],
-            'carga_horaria_cumprida' => 'required|integer|min:0',
+            'quantidade_alunos' => 'nullable|integer|min:0|max:2147483647',
             'oferta_curso_id' => 'nullable|exists:oferta_cursos,id',
 
         ], [
@@ -378,13 +379,13 @@ class OfertaDisciplinaController extends Controller
         * uma nova oferta no banco de dados.
         */
         $this->validarVinculo($dados);
-        // O valor manual representa somente o saldo anterior aos registros de aulas.
+        // Preserva o saldo histórico existente, sem receber horas manuais do formulário.
         // Nunca sobrescrevemos a soma dos registros de aulas já existentes.
         $horasAulas = (int) $ofertas_disciplina->registrosAulas()->sum('horas_realizadas');
-        $horasManuais = (int) $dados['carga_horaria_cumprida'];
+        $horasManuais = (int) ($ofertas_disciplina->horas_legadas ?? 0);
         if ($horasManuais + $horasAulas > (int) $dados['carga_horaria_prevista']) {
             throw ValidationException::withMessages([
-                'carga_horaria_cumprida' => 'Horas anteriores mais aulas registradas ultrapassam as horas previstas.',
+                'carga_horaria_prevista' => 'A carga prevista não pode ser inferior às horas já cumpridas.',
             ]);
         }
         $dados['horas_legadas'] = $horasManuais;

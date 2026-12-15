@@ -9,6 +9,7 @@ use App\Models\OfertaDisciplina;
 use App\Models\Semestre;
 use App\Support\RelatorioDownload;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Extratos calculados com base nas ofertas de disciplinas.
@@ -75,6 +76,22 @@ class ExtratoController extends Controller
             'inicio' => ['nullable', 'regex:/^\d{4}\.[12]$/'],
             'fim' => ['nullable', 'regex:/^\d{4}\.[12]$/'],
         ]);
+        // Completa somente os limites não informados, usando o período da oferta.
+        $ofertaSelecionada = !empty($filtros['oferta_curso_id'])
+            ? OfertaCurso::with(['semestre', 'semestreFinal'])->find($filtros['oferta_curso_id'])
+            : null;
+        $inicioOferta = $ofertaSelecionada?->semestre?->identificador;
+        $fimOferta = $ofertaSelecionada?->semestreFinal?->identificador;
+        $inicio = $filtros['inicio'] ?? $inicioOferta;
+        $fim = $filtros['fim'] ?? $fimOferta;
+        // Restringe o intervalo aos limites da oferta selecionada.
+        if ($inicioOferta && $inicio && strcmp($inicio, $inicioOferta) < 0) $inicio = $inicioOferta;
+        if ($fimOferta && $fim && strcmp($fim, $fimOferta) > 0) $fim = $fimOferta;
+        if ($inicio && $fim && strcmp($inicio, $fim) > 0) {
+            throw ValidationException::withMessages(['inicio' => 'Informe um intervalo válido dentro do período da oferta.']);
+        }
+        $filtros['inicio'] = $inicio;
+        $filtros['fim'] = $fim;
         $consulta = OfertaDisciplina::with(['semestre', 'disciplina.curso', 'docente', 'ofertaCurso']);
         if (!empty($filtros['curso_id'])) {
             $consulta->whereHas('disciplina', fn ($q) => $q->where('curso_id', $filtros['curso_id']));
@@ -124,7 +141,7 @@ class ExtratoController extends Controller
         return view('extratos.semestre', [
             'linhas' => $linhas, 'totais' => $this->totais($ofertas),
             'cursos' => Curso::orderBy('nome')->get(),
-            'ofertasCursos' => OfertaCurso::with('curso')->latest()->get(),
+            'ofertasCursos' => OfertaCurso::with(['curso', 'semestre', 'semestreFinal'])->latest()->get(),
             'filtros' => $filtros,
         ]);
     }

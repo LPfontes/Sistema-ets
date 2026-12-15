@@ -106,7 +106,7 @@ Relacionamentos utilizados:
                                 <th>Semestre Final</th>
 
                                 <th>Turmas</th>
-                                <th>Situação</th>
+                                <th>Situação administrativa</th><th>Situação da CH</th>
                                 <th>Observação</th>
                                 <th>Ações</th>
                             </tr>
@@ -186,6 +186,7 @@ Relacionamentos utilizados:
                                         @endif
 
                                     </td>
+<td>{{ \App\Services\ControleCargaHoraria::oferta($oferta)['situacao'] }}</td>
 
                                     {{-- OBSERVAÇÃO --}}
                                     <td>

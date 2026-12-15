@@ -209,6 +209,13 @@ Dados recebidos do Controller:
                     </div>
 
                 </div>
+<div class="mb-3">
+<label for="quantidade_alunos" class="form-label">Quantidade de Alunos Matriculados</label>
+<input type="number" min="0" max="2147483647" class="form-control" name="quantidade_alunos" id="quantidade_alunos" value="{{ old('quantidade_alunos') }}">
+<div class="form-text">Total de alunos da oferta, considerando todas as turmas. Deixe em branco se desconhecido.</div>
+@error('quantidade_alunos')<div class="text-danger">{{ $message }}</div>@enderror
+</div>
+
 
                 {{-- CAMPO SITUAÇÃO --}}
                 <div class="mb-3">

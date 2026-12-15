@@ -95,7 +95,7 @@ class RegistroAulaController extends Controller
         $legado = (int) $oferta->horas_legadas;
         if ($legado + $registradas + $novasHoras > (int) $oferta->carga_horaria_prevista) {
             throw ValidationException::withMessages([
-                'horas_realizadas' => 'A soma das aulas ultrapassaria a carga horária prevista. Confira também as horas cumpridas anteriormente informadas.',
+                'horas_realizadas' => 'Não é possível registrar estas horas. Saldo disponível: ' . max(0, (int) $oferta->carga_horaria_prevista - $legado - $registradas) . 'h. Se o saldo for zero, a CH já foi atingida.',
             ]);
         }
     }
