@@ -96,11 +96,9 @@
         <!-- MENU LATERAL: grupos recolhíveis nativos do HTML, sem bibliotecas extras. -->
         <aside class="col-md-3 col-lg-2 sidebar p-0 ets-sidebar">
             <div class="px-3 pt-3 pb-2 text-white fw-semibold">Navegação</div>
-            @if(auth()->user()->perfil === 'visitante')
-                <div class="alert alert-info m-2 p-2 small">Modo consulta: alterações restritas ao ADM.</div>
-            @endif
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
 
+            @if(auth()->user()->perfil === 'admin')
             <details class="ets-group" @if(request()->routeIs('cursos.*', 'modulos.*', 'semestres.*', 'disciplinas.*', 'docentes.*')) open @endif>
                 <summary>Gestão Acadêmica</summary>
                 <a href="{{ route('cursos.index') }}" class="{{ request()->routeIs('cursos.*') ? 'active' : '' }}">Cursos</a>
@@ -109,12 +107,15 @@
                 <a href="{{ route('disciplinas.index') }}" class="{{ request()->routeIs('disciplinas.*') ? 'active' : '' }}">Disciplinas</a>
                 <a href="{{ route('docentes.index') }}" class="{{ request()->routeIs('docentes.*') ? 'active' : '' }}">Docentes</a>
             </details>
+            @endif
 
             <details class="ets-group" @if(request()->routeIs('ofertas-cursos.*', 'ofertas-disciplinas.*', 'registros-aulas.*', 'ofertas-concluidas.*')) open @endif>
                 <summary>Ofertas e Aulas</summary>
                 <a href="{{ route('ofertas-cursos.index') }}" class="{{ request()->routeIs('ofertas-cursos.*') ? 'active' : '' }}">Ofertas de Cursos</a>
                 <a href="{{ route('ofertas-disciplinas.index') }}" class="{{ request()->routeIs('ofertas-disciplinas.*') ? 'active' : '' }}">Ofertas de Disciplinas</a>
+                @if(auth()->user()->perfil === 'admin')
                 <a href="{{ route('registros-aulas.index') }}" class="{{ request()->routeIs('registros-aulas.*') ? 'active' : '' }}">Registro de Aulas e Carga Horária</a>
+                @endif
                 <a href="{{ route('ofertas-concluidas.index') }}" class="{{ request()->routeIs('ofertas-concluidas.*') ? 'active' : '' }}">Ofertas Concluídas</a>
             </details>
 

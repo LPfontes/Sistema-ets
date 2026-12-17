@@ -2,7 +2,7 @@
 @section('title', 'Dashboard - ETS/UFPB')
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div><h2 class="fw-bold mb-1">Painel Administrativo</h2><p class="text-muted mb-0">Visão geral de cursos, ofertas e carga horária da ETS/UFPB.</p></div>
+    <div><h2 class="fw-bold mb-1">{{ auth()->user()->perfil === 'admin' ? 'Painel Administrativo' : 'Painel Acadêmico' }}</h2><p class="text-muted mb-0">Visão geral de cursos, ofertas e carga horária da ETS/UFPB.</p></div>
     <span class="badge text-bg-light border px-3 py-2">Dados atualizados do sistema</span>
 </div>
 
@@ -12,7 +12,9 @@
     <div class="col-6 col-xl-3"><div class="card card-dashboard h-100"><div class="card-body">
         <div class="small text-muted mb-2">{{ $indicador[0] }}</div>
         <div class="fs-2 fw-bold">{{ $indicador[1] }}</div>
+        @if(auth()->user()->perfil === 'admin' || $indicador[2] === 'ofertas-cursos.index')
         <a class="small text-decoration-none" href="{{ route($indicador[2]) }}">Ver registros &rarr;</a>
+        @endif
     </div></div></div>
     @endforeach
 </div>
@@ -81,9 +83,16 @@
     <div class="col-xl-5"><div class="card card-dashboard h-100"><div class="card-body p-4">
         <h5 class="fw-bold mb-3">Acesso rápido</h5>
         <div class="d-grid gap-2">
+            @if(auth()->user()->perfil === 'admin')
             <a class="btn btn-outline-primary text-start" href="{{ route('cursos.index') }}">Cursos</a>
+            @endif
             <a class="btn btn-outline-primary text-start" href="{{ route('ofertas-cursos.index') }}">Ofertas de Cursos</a>
+            @if(auth()->user()->perfil === 'admin')
             <a class="btn btn-outline-primary text-start" href="{{ route('registros-aulas.index') }}">Registro de Aulas</a>
+            @else
+            <a class="btn btn-outline-primary text-start" href="{{ route('ofertas-disciplinas.index') }}">Ofertas de Disciplinas</a>
+            <a class="btn btn-outline-primary text-start" href="{{ route('ofertas-concluidas.index') }}">Ofertas Concluídas</a>
+            @endif
             <a class="btn btn-outline-primary text-start" href="{{ route('extratos.semestre') }}">Execução da Carga Horária por Semestre</a>
         </div>
     </div></div></div>

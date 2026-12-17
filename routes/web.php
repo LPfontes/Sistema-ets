@@ -50,7 +50,7 @@ Route::get('/', [DashboardController::class, 'index'])
 
 // CRUD de Docentes
 Route::resource('docentes', DocenteController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('docentes', DocenteController::class)->only(['index', 'show']);
+Route::resource('docentes', DocenteController::class)->only(['index', 'show'])->middleware('admin');
 
 
 /*
@@ -90,7 +90,7 @@ Route::get(
 
 
 Route::resource('cursos', CursoController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('cursos', CursoController::class)->only(['index', 'show']);
+Route::resource('cursos', CursoController::class)->only(['index', 'show'])->middleware('admin');
 
 
 
@@ -111,7 +111,7 @@ Route::resource('cursos', CursoController::class)->only(['index', 'show']);
  * DELETE /modulos/{modulo}
  */
 Route::resource('modulos', ModuloController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('modulos', ModuloController::class)->only(['index', 'show']);
+Route::resource('modulos', ModuloController::class)->only(['index', 'show'])->middleware('admin');
 
 
 /*
@@ -122,7 +122,7 @@ Route::resource('modulos', ModuloController::class)->only(['index', 'show']);
  * visualizar, editar e excluir semestres.
  */
 Route::resource('semestres', SemestreController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('semestres', SemestreController::class)->only(['index', 'show']);
+Route::resource('semestres', SemestreController::class)->only(['index', 'show'])->middleware('admin');
 
 
 // =====================================================
@@ -133,7 +133,7 @@ Route::resource('semestres', SemestreController::class)->only(['index', 'show'])
 // para cadastrar, listar, visualizar, editar,
 // atualizar e excluir disciplinas.
 Route::resource('disciplinas', DisciplinaController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('disciplinas', DisciplinaController::class)->only(['index', 'show']);
+Route::resource('disciplinas', DisciplinaController::class)->only(['index', 'show'])->middleware('admin');
 
 
 // Cria automaticamente as 7 rotas do CRUD.
@@ -173,7 +173,7 @@ Route::get('/extratos/docente', [ExtratoController::class, 'docente'])->name('ex
 
 // Registro de aulas: CRUD de horas efetivamente ministradas.
 Route::resource('registros-aulas', \App\Http\Controllers\RegistroAulaController::class)->only(['create', 'store', 'edit', 'update', 'destroy'])->middleware('admin');
-Route::resource('registros-aulas', \App\Http\Controllers\RegistroAulaController::class)->only(['index']);
+Route::resource('registros-aulas', \App\Http\Controllers\RegistroAulaController::class)->only(['index'])->middleware('admin');
 
 // Acompanhamento da carga horária de uma oferta específica de curso.
 Route::get('/ofertas-cursos/{ofertaCurso}/acompanhamento',
